@@ -69,3 +69,7 @@ Install Xcode command-line tools if swift or the SDK is unavailable. Look in the
 Read [contributing](CONTRIBUTING.md) before changing the app, and [security/privacy](SECURITY.md) before supplying private data. Use synthetic fixtures for tests. No telemetry, paid API key, or account is required by the app itself. Dependencies, when present, are stated in Requirements.
 
 [MIT license](LICENSE), copyright 2026 netcodermike.
+
+## Take a break now
+
+Take a break immediately or follow a timed focus cycle from the macOS menu bar. Pause, snooze or restart a session.

@@ -13,6 +13,11 @@ struct BreakClock {
         if paused { deadline = now.addingTimeInterval(remaining); paused = false }
         else { remaining = max(0, deadline.timeIntervalSince(now)); paused = true }
     }
+    mutating func startBreak(now: Date) {
+        paused = false
+        onBreak = true
+        deadline = now.addingTimeInterval(breakSeconds)
+    }
     mutating func snooze(now: Date) { onBreak = false; paused = false; deadline = now.addingTimeInterval(5 * 60) }
     mutating func restart(minutes: Int, now: Date) { workSeconds = TimeInterval(minutes * 60); onBreak = false; paused = false; deadline = now.addingTimeInterval(workSeconds) }
     mutating func tick(now: Date) -> Bool {
@@ -32,6 +37,7 @@ struct BreakClock {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         let menu = NSMenu()
         func add(_ title: String, _ action: Selector) { let entry = NSMenuItem(title: title, action: action, keyEquivalent: ""); entry.target = self; menu.addItem(entry) }
+        add("Take a break now", #selector(breakNow))
         add("Pause / resume", #selector(pause))
         add("Snooze for 5 minutes", #selector(snooze))
         add("Work for 25 minutes", #selector(work25))
@@ -61,6 +67,7 @@ struct BreakClock {
         }
         panel?.center(); panel?.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true); NSSound.beep()
     }
+    @objc func breakNow() { clock.startBreak(now: Date()); update(); showBreak() }
     @objc func pause() { clock.toggle(now: Date()); update() }
     @objc func snooze() { clock.snooze(now: Date()); panel?.orderOut(nil); update() }
     @objc func work25() { clock.restart(minutes: 25, now: Date()); panel?.orderOut(nil); update() }
@@ -71,6 +78,10 @@ struct BreakClock {
 @MainActor static func main() {
 if CommandLine.arguments.contains("--self-test") {
     let now = Date(timeIntervalSince1970: 0); var clock = BreakClock(now: now)
+    var early = BreakClock(now: now)
+    early.toggle(now: now)
+    early.startBreak(now: now)
+    precondition(early.onBreak && !early.paused && early.seconds(now: now) == 300)
     precondition(clock.seconds(now: now) == 1500)
     clock.toggle(now: now.addingTimeInterval(60)); precondition(clock.seconds(now: now.addingTimeInterval(600)) == 1440)
     clock.toggle(now: now.addingTimeInterval(600)); precondition(clock.tick(now: now.addingTimeInterval(2040))); precondition(clock.onBreak)
